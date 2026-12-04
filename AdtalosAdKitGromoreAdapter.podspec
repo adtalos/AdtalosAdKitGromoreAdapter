@@ -35,6 +35,7 @@ Pod::Spec.new do |spec|
 
   spec.dependency 'AdtalosAdKit', '~> 1.1.9'
   spec.dependency 'Ads-CN', '~> 7.8.0.7'
+  spec.dependency 'SDWebImage', '~> 5.0'
 
   spec.swift_versions = ["5.7"]
 
