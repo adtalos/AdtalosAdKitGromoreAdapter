@@ -18,7 +18,7 @@ enum GromoreAdapterEvent: Int32 {
 }
 
 enum AdtalosGromoreAdapterUtils {
-  static let adapterSDKVersion: String = "1.0.4"
+  static let adapterSDKVersion: String = "1.0.6"
 
   // Adtalos 自定义配置字段，非 GroMore SDK 官方常量。
   private static let shakeEnabledKey = "adtalos_shake_enabled"
@@ -67,20 +67,20 @@ enum AdtalosGromoreAdapterUtils {
     )
   }
 
-  static func applyBidResult(win: Bool, winnerPrice: Int64, to ad: BaseAd?) {
-    guard let ad, ad.isLoaded else { return }
+  /// 以当前广告源的加载参数判断是否需要在展示前补报客户端竞胜。
+  static func isClientBidding(_ parameter: [AnyHashable: Any]) -> Bool {
+    let biddingType = parameter[BUMAdLoadingParamBiddingType] as? NSNumber
+    return biddingType?.intValue == BUMBiddingType.client.rawValue
+  }
+
+  /// 返回 SDK 是否接受本次竞价通知。竞胜价为非正数时使用信移报价。
+  @discardableResult
+  static func applyBidResult(win: Bool, winnerPrice: Int64, to ad: BaseAd?) -> Bool {
+    guard let ad else { return false }
     if win {
-      if winnerPrice > 0 {
-        ad.sendWinNotice(winnerPrice)
-      } else {
-        ad.sendWinNotice()
-      }
-    } else {
-      ad.sendLossNotice(.priceLowFilter)
-      DispatchQueue.main.async {
-        ad.destroy()
-      }
+      return winnerPrice > 0 ? ad.sendWinNotice(winnerPrice) : ad.sendWinNotice()
     }
+    return ad.sendLossNotice(.priceLowFilter)
   }
 
   // MARK: - Gromore mediation event reporting

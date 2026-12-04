@@ -8,6 +8,7 @@
 import AdtalosAdKit
 import BUAdSDK
 import Foundation
+import SDWebImage
 import UIKit
 
 final class AdtalosGromoreNativeMaterialData: NSObject, BUMMediatedNativeAdData {
@@ -35,9 +36,8 @@ final class AdtalosGromoreNativeMaterialData: NSObject, BUMMediatedNativeAdData 
       if let url = URL(string: response.imageURL) {
         item.imageURL = url
       }
-      if let image = response.image {
-        item.image = image
-      }
+      item.width = Float(response.imageWidth)
+      item.height = Float(response.imageHeight)
       images.append(item)
     }
     return images
@@ -46,7 +46,6 @@ final class AdtalosGromoreNativeMaterialData: NSObject, BUMMediatedNativeAdData 
   var icon: BUMImage? {
     guard let response else { return nil }
     let icon = BUMImage()
-    icon.image = response.icon ?? UIImage()
     if !response.iconURL.isEmpty, let url = URL(string: response.iconURL) {
       icon.imageURL = url
     }
@@ -56,7 +55,6 @@ final class AdtalosGromoreNativeMaterialData: NSObject, BUMMediatedNativeAdData 
   var adLogo: BUMImage? {
     guard let response else { return nil }
     let logo = BUMImage()
-    logo.image = response.logo ?? UIImage()
     if !response.logoURL.isEmpty, let url = URL(string: response.logoURL) {
       logo.imageURL = url
     }
@@ -147,8 +145,12 @@ final class AdtalosGromoreNativeSelfRenderViewCreator: NSObject, BUMMediatedNati
 
   @MainActor
   var imageView: UIImageView? {
-    if let image = nativeAd?.nativeResponse?.image ?? nativeAd?.nativeResponse?.imageList.first {
-      fallbackImageView.image = image
+    if let response = nativeAd?.nativeResponse {
+      let urlString = response.imageURL.isEmpty ? response.imageURLList.first ?? "" : response.imageURL
+      let url = urlString.isEmpty ? nil : URL(string: urlString)
+      if fallbackImageView.sd_imageURL != url {
+        fallbackImageView.sd_setImage(with: url)
+      }
     }
     return fallbackImageView
   }
@@ -158,7 +160,10 @@ final class AdtalosGromoreNativeSelfRenderViewCreator: NSObject, BUMMediatedNati
     guard let response = nativeAd?.nativeResponse else { return }
     fallbackTitleLabel.text = response.title
     fallbackDescLabel.text = response.desc
-    fallbackIconImageView.image = response.icon
+    let iconURL = response.iconURL.isEmpty ? nil : URL(string: response.iconURL)
+    if fallbackIconImageView.sd_imageURL != iconURL {
+      fallbackIconImageView.sd_setImage(with: iconURL)
+    }
     fallbackCallToActionBtn.setTitle(response.callToAction, for: .normal)
     fallbackCallToActionBtn.setTitle(response.callToAction, for: .highlighted)
   }

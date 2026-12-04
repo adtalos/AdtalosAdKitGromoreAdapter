@@ -15,6 +15,8 @@ public final class AdtalosGromoreInterstitialAdapter: NSObject, BUMCustomInterst
   public var bridge: (any BUMCustomInterstitialAdapterBridge)?
 
   private var interstitialAd: InterstitialAd?
+  @MainActor private var isClientBidding = false
+  @MainActor private var didSendWinNotice = false
   private let interstitialDelegate = AdtalosGromoreInterstitialDelegate()
 
   public required override init() {
@@ -34,6 +36,7 @@ public final class AdtalosGromoreInterstitialAdapter: NSObject, BUMCustomInterst
       valid: loaded ? .sure : .deny)
   }
 
+  /// 启动加载前重置本轮的竞胜上报标记，确保上轮的上报结果不影响新广告。
   public func loadInterstitialAd(
     withSlotID slotID: String, andSize size: CGSize, parameter: [AnyHashable: Any]
   ) {
@@ -44,8 +47,11 @@ public final class AdtalosGromoreInterstitialAdapter: NSObject, BUMCustomInterst
     ad.videoListener = interstitialDelegate
     ad.autoRetry = 0
     AdtalosGromoreAdapterUtils.reportGromoreEvent(.gromoreLoad, ad: ad)
+    let isClientBidding = AdtalosGromoreAdapterUtils.isClientBidding(parameter)
     DispatchQueue.main.async { [weak self] in
-      guard let self, self.interstitialAd != nil else { return }
+      guard let self, self.interstitialAd === ad else { return }
+      self.isClientBidding = isClientBidding
+      self.didSendWinNotice = false
       ad.load()
     }
   }
@@ -53,26 +59,45 @@ public final class AdtalosGromoreInterstitialAdapter: NSObject, BUMCustomInterst
   public func showAd(
     fromRootViewController viewController: UIViewController, parameter: [AnyHashable: Any]
   ) -> Bool {
-    guard let ad = interstitialAd, ad.isLoaded else {
-      let error = AdtalosGromoreAdapterUtils.makeError("Interstitial not ready", code: -1001)
+    guard let ad = interstitialAd else {
       DispatchQueue.main.async { [weak self] in
-        guard let self else { return }
-        self.bridge?.interstitialAdDidShowFailed?(self, error: error)
+        self?.reportShowFailure()
       }
       return false
     }
 
     DispatchQueue.main.async { [weak self] in
-      guard let self, self.interstitialAd != nil else { return }
-      _ = ad.show()
+      guard let self, self.interstitialAd === ad else { return }
+      if self.isClientBidding && !self.didSendWinNotice {
+        self.didSendWinNotice = ad.sendWinNotice()
+      }
+      if !ad.show() {
+        self.reportShowFailure()
+      }
     }
     return true
   }
 
+  private func reportShowFailure() {
+    let error = AdtalosGromoreAdapterUtils.makeError("Interstitial not ready", code: -1001)
+    bridge?.interstitialAdDidShowFailed?(self, error: error)
+  }
+
+  /// 竞价回调和展示共用主线程上的去重标记，排队期间被替换的广告不再处理该回调。
   public func didReceive(_ result: BUMMediaBidResult) {
+    guard let ad = interstitialAd else { return }
+    let win = result.win
     let winnerPrice = Int64(result.winnerPrice)
-    AdtalosGromoreAdapterUtils.applyBidResult(
-      win: result.win, winnerPrice: winnerPrice, to: interstitialAd)
+    DispatchQueue.main.async { [weak self] in
+      guard let self, self.interstitialAd === ad else { return }
+      if win {
+        guard !self.didSendWinNotice else { return }
+        self.didSendWinNotice = AdtalosGromoreAdapterUtils.applyBidResult(
+          win: true, winnerPrice: winnerPrice, to: ad)
+        return
+      }
+      AdtalosGromoreAdapterUtils.applyBidResult(win: win, winnerPrice: winnerPrice, to: ad)
+    }
   }
 
   deinit {
