@@ -9,7 +9,7 @@
 Pod::Spec.new do |spec|
 
   spec.name         = "AdtalosAdKitGromoreAdapter"
-  spec.version      = "1.0.6"
+  spec.version      = "1.0.7"
   spec.summary      = "AdtalosAdKit 广告 SDK 的Gromore Adapter"
 
   spec.description  = <<-DESC
@@ -33,7 +33,7 @@ Pod::Spec.new do |spec|
     :tag => spec.version.to_s
   }
 
-  spec.dependency 'AdtalosAdKit', '~> 1.1.9'
+  spec.dependency 'AdtalosAdKit', '~> 1.1.10'
   spec.dependency 'Ads-CN', '~> 7.8.0.7'
   spec.dependency 'SDWebImage', '~> 5.0'
 

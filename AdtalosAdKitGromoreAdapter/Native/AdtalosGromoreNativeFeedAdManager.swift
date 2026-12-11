@@ -151,15 +151,13 @@ final class AdtalosGromoreNativeFeedAdManager: NSObject {
       super.init()
     }
 
+    @MainActor
     func beginLoad() {
-      DispatchQueue.main.async { [weak self] in
-        guard let self else { return }
-        self.feedAd.listener = self
-        self.feedAd.videoListener = self
-        self.feedAd.autoRetry = 0
-        AdtalosGromoreAdapterUtils.reportGromoreEvent(.gromoreLoad, ad: self.feedAd)
-        self.feedAd.load()
-      }
+      feedAd.listener = self
+      feedAd.videoListener = self
+      feedAd.autoRetry = 0
+      AdtalosGromoreAdapterUtils.reportGromoreEvent(.gromoreLoad, ad: feedAd)
+      feedAd.load()
     }
 
     @MainActor

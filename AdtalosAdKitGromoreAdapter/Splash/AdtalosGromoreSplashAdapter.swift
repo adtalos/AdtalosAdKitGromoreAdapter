@@ -39,19 +39,19 @@ public final class AdtalosGromoreSplashAdapter: NSObject, BUMCustomSplashAdapter
 
   /// 启动加载前重置本轮的竞胜上报标记，确保上轮的上报结果不影响新广告。
   public func loadSplashAd(withSlotID slotID: String, andParameter parameter: [AnyHashable: Any]) {
-    bottomView = parameter[BUMAdLoadingParamSPCustomBottomView] as? UIView
-
-    let ad = SplashAd(unitID: slotID)
-    ad.shakeEnabled = AdtalosGromoreAdapterUtils.shakeEnabled(from: parameter)
-    ad.listener = self.splashDelegate
-    ad.autoRetry = 0
-    self.splashAd = ad
-
-    AdtalosGromoreAdapterUtils.reportGromoreEvent(.gromoreLoad, ad: splashAd)
-
-    let isClientBidding = AdtalosGromoreAdapterUtils.isClientBidding(parameter)
     DispatchQueue.main.async { [weak self] in
-      guard let self, self.splashAd === ad else { return }
+      guard let self else { return }
+      bottomView = parameter[BUMAdLoadingParamSPCustomBottomView] as? UIView
+
+      let ad = SplashAd(unitID: slotID)
+      ad.shakeEnabled = AdtalosGromoreAdapterUtils.shakeEnabled(from: parameter)
+      ad.listener = self.splashDelegate
+      ad.autoRetry = 0
+      self.splashAd = ad
+
+      AdtalosGromoreAdapterUtils.reportGromoreEvent(.gromoreLoad, ad: splashAd)
+
+      let isClientBidding = AdtalosGromoreAdapterUtils.isClientBidding(parameter)
       self.isClientBidding = isClientBidding
       self.didSendWinNotice = false
       ad.load()

@@ -37,19 +37,19 @@ public final class AdtalosGromoreBannerAdapter: NSObject, BUMCustomBannerAdapter
   public func loadBannerAd(
     withSlotID slotID: String, andSize adSize: CGSize, parameter: [AnyHashable: Any]?
   ) {
-    let size: CGSize =
-      adSize == .zero
-      ? CGSize(width: UIScreen.main.bounds.width, height: UIScreen.main.bounds.width * 5 / 32)
-      : adSize
-
-    let bannerAd = BannerAd(frame: CGRect(origin: .zero, size: size), unitID: slotID)
-    bannerAd.shakeEnabled = AdtalosGromoreAdapterUtils.shakeEnabled(from: parameter)
-    self.bannerAd = bannerAd
-    bannerAd.listener = bannerDelegate
-    bannerAd.autoRetry = 0
-    AdtalosGromoreAdapterUtils.reportGromoreEvent(.gromoreLoad, ad: bannerAd)
     DispatchQueue.main.async { [weak self] in
-      guard let self, self.bannerAd != nil else { return }
+      guard let self else { return }
+      let size: CGSize =
+        adSize == .zero
+        ? CGSize(width: UIScreen.main.bounds.width, height: UIScreen.main.bounds.width * 5 / 32)
+        : adSize
+
+      let bannerAd = BannerAd(frame: CGRect(origin: .zero, size: size), unitID: slotID)
+      bannerAd.shakeEnabled = AdtalosGromoreAdapterUtils.shakeEnabled(from: parameter)
+      self.bannerAd = bannerAd
+      bannerAd.listener = bannerDelegate
+      bannerAd.autoRetry = 0
+      AdtalosGromoreAdapterUtils.reportGromoreEvent(.gromoreLoad, ad: bannerAd)
       bannerAd.load()
     }
   }

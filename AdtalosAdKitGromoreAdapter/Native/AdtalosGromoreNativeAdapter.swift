@@ -152,9 +152,11 @@ public final class AdtalosGromoreNativeAdapter: NSObject, BUMCustomNativeAdapter
     forNativeAd nativeAd: Any
   ) {
     guard let ad = nativeAd as? NativeAd else { return }
-    ad.nativeResponse?.registerViews(
-      (containerView.subviews.first != nil) ? containerView.subviews.first : containerView,
-      clickViews: views, closeViews: [])
+    let adContainer =
+      containerView is BUMCanvasView
+      ? containerView
+      : (containerView.subviews.first { $0 is BUMCanvasView } ?? containerView)
+    ad.nativeResponse?.registerViews(adContainer, clickViews: views, closeViews: [])
   }
 
   public func didReceive(_ result: BUMMediaBidResult) {

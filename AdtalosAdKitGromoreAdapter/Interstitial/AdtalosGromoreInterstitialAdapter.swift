@@ -40,16 +40,16 @@ public final class AdtalosGromoreInterstitialAdapter: NSObject, BUMCustomInterst
   public func loadInterstitialAd(
     withSlotID slotID: String, andSize size: CGSize, parameter: [AnyHashable: Any]
   ) {
-    let ad = InterstitialAd(unitID: slotID)
-    ad.shakeEnabled = AdtalosGromoreAdapterUtils.shakeEnabled(from: parameter)
-    self.interstitialAd = ad
-    ad.listener = interstitialDelegate
-    ad.videoListener = interstitialDelegate
-    ad.autoRetry = 0
-    AdtalosGromoreAdapterUtils.reportGromoreEvent(.gromoreLoad, ad: ad)
-    let isClientBidding = AdtalosGromoreAdapterUtils.isClientBidding(parameter)
     DispatchQueue.main.async { [weak self] in
-      guard let self, self.interstitialAd === ad else { return }
+      guard let self else { return }
+      let ad = InterstitialAd(unitID: slotID)
+      ad.shakeEnabled = AdtalosGromoreAdapterUtils.shakeEnabled(from: parameter)
+      self.interstitialAd = ad
+      ad.listener = interstitialDelegate
+      ad.videoListener = interstitialDelegate
+      ad.autoRetry = 0
+      AdtalosGromoreAdapterUtils.reportGromoreEvent(.gromoreLoad, ad: ad)
+      let isClientBidding = AdtalosGromoreAdapterUtils.isClientBidding(parameter)
       self.isClientBidding = isClientBidding
       self.didSendWinNotice = false
       ad.load()

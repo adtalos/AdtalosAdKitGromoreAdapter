@@ -156,15 +156,13 @@ final class AdtalosGromoreNativeAdManager: NSObject {
       return true
     }
 
+    @MainActor
     func beginLoad() {
-      DispatchQueue.main.async { [weak self] in
-        guard let self else { return }
-        self.nativeAd.listener = self
-        self.nativeAd.videoListener = self
-        self.nativeAd.autoRetry = 0
-        AdtalosGromoreAdapterUtils.reportGromoreEvent(.gromoreLoad, ad: self.nativeAd)
-        self.nativeAd.load()
-      }
+      nativeAd.listener = self
+      nativeAd.videoListener = self
+      nativeAd.autoRetry = 0
+      AdtalosGromoreAdapterUtils.reportGromoreEvent(.gromoreLoad, ad: nativeAd)
+      nativeAd.load()
     }
 
     @MainActor

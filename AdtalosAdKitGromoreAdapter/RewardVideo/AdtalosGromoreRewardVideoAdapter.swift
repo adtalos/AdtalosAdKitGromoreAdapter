@@ -40,16 +40,16 @@ public final class AdtalosGromoreRewardVideoAdapter: NSObject, BUMCustomRewarded
   public func loadRewardedVideoAd(
     withSlotID slotID: String, andParameter parameter: [AnyHashable: Any]
   ) {
-    let ad = RewardVideoAd(unitID: slotID)
-    ad.shakeEnabled = AdtalosGromoreAdapterUtils.shakeEnabled(from: parameter)
-    self.rewardVideoAd = ad
-    ad.listener = rewardVideoDelegate
-    ad.videoListener = rewardVideoDelegate
-    ad.autoRetry = 0
-    AdtalosGromoreAdapterUtils.reportGromoreEvent(.gromoreLoad, ad: ad)
-    let isClientBidding = AdtalosGromoreAdapterUtils.isClientBidding(parameter)
     DispatchQueue.main.async { [weak self] in
-      guard let self, self.rewardVideoAd === ad else { return }
+      guard let self else { return }
+      let ad = RewardVideoAd(unitID: slotID)
+      ad.shakeEnabled = AdtalosGromoreAdapterUtils.shakeEnabled(from: parameter)
+      self.rewardVideoAd = ad
+      ad.listener = rewardVideoDelegate
+      ad.videoListener = rewardVideoDelegate
+      ad.autoRetry = 0
+      AdtalosGromoreAdapterUtils.reportGromoreEvent(.gromoreLoad, ad: ad)
+      let isClientBidding = AdtalosGromoreAdapterUtils.isClientBidding(parameter)
       self.isClientBidding = isClientBidding
       self.didSendWinNotice = false
       ad.load()
